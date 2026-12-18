@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:#111}
+body{background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f1f2f5 70%,#e8eaee 100%)}
+.scene{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+h1{font-family:'Inter Display',Inter;font-weight:700;font-size:84px;letter-spacing:-2px;line-height:1.05}
+h2{font-family:'Inter Display',Inter;font-weight:700;font-size:64px;letter-spacing:-1.5px}
+.sub{font-size:28px;color:#666;margin-top:18px}
+.pill{display:inline-block;padding:12px 26px;border-radius:999px;background:#fff;border:1px solid #ddd;font-size:24px;font-weight:600;margin:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:none}
+.pill.on{background:#111;color:#fff;border-color:#111}
+.x{font-size:30px;margin:18px 0;display:flex;align-items:center;gap:16px;font-weight:600}
+.x b{color:#e5484d;font-size:30px}
+.ok b{color:#1a9b50}
+.step{font-size:22px;font-weight:700;letter-spacing:4px;color:#888}
+.win{position:absolute;left:50%;top:47%;width:1300px;height:760px;transform:translate(-50%,-50%);background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06);overflow:hidden}
+.bar{height:52px;border-bottom:1px solid #eee;display:flex;align-items:center;padding:0 22px;gap:9px;background:#fafafa}
+.dot{width:14px;height:14px;border-radius:50%}
+.bar span{margin-left:auto;margin-right:auto;font-size:18px;color:#888;font-weight:600;transform:translateX(-30px)}
+.cap{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);background:#111;color:#fff;padding:14px 30px;border-radius:999px;font-size:26px;font-weight:600;white-space:nowrap}
+.wbody{padding:40px 60px;font-size:24px}
+.bub{background:#f0f1f4;border-radius:22px;padding:16px 24px;display:inline-block;margin:10px 0;font-size:24px}
+.right{text-align:right}
+.code{background:#16171a;color:#e8e8e8;border-radius:18px;padding:26px 30px;font-family:'DejaVu Sans Mono',monospace;font-size:20px;line-height:1.55;margin-top:14px;text-align:left}
+.li{font-size:24px;margin:14px 0;display:flex;gap:14px;align-items:center}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid #ddd;border-top-color:#4b6bfb}
+.tick{width:22px;height:22px;border-radius:50%;background:#1a9b50;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.phone{position:absolute;width:420px;height:746px;border-radius:34px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.25);background:#9cc9f0}
+.phone svg{width:100%;height:100%;display:block}
+.word{position:absolute;left:0;right:0;top:52%;text-align:center;font-family:'Inter Display',Inter;font-weight:800;font-size:58px;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000}
+.thumb{position:absolute;width:300px;height:533px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.thumb .v{position:absolute;left:18px;bottom:18px;color:#fff;font-weight:700;font-size:24px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.label{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #e3e3e3;border-radius:999px;padding:8px 20px;font-size:18px;font-weight:600;white-space:nowrap}
+.wave{display:flex;gap:6px;align-items:center;height:120px;justify-content:center}
+.wave i{display:block;width:8px;background:#4b6bfb;border-radius:4px}
+.tts{display:flex;gap:40px;height:100%}
+</style></head><body>
+
+<!-- SVG scene template, cloned into phones -->
+<template id="scn">
+<svg viewBox="0 0 420 746" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f86d6"/><stop offset="1" stop-color="#bfe0fb"/></linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa83a"/><stop offset="1" stop-color="#3b7a22"/></linearGradient>
+  <linearGradient id="tank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d8790"/><stop offset=".45" stop-color="#c9d0d6"/><stop offset="1" stop-color="#6b747c"/></linearGradient>
+ </defs>
+ <g class="cam">
+  <rect x="-200" y="-200" width="820" height="700" fill="url(#sky)"/>
+  <g class="clouds" fill="#fff" opacity=".9">
+   <ellipse cx="80" cy="120" rx="60" ry="18"/><ellipse cx="110" cy="108" rx="40" ry="20"/>
+   <ellipse cx="320" cy="70" rx="70" ry="16"/><ellipse cx="345" cy="58" rx="38" ry="18"/>
+   <ellipse cx="520" cy="150" rx="60" ry="16"/>
+  </g>
+  <rect x="-200" y="430" width="820" height="520" fill="url(#grass)"/>
+  <!-- trees back -->
+  <g fill="#2f6b1f"><circle cx="20" cy="360" r="70"/><circle cx="90" cy="330" r="80"/><circle cx="360" cy="350" r="85"/><circle cx="430" cy="380" r="60"/></g>
+  <g fill="#3e8a28"><circle cx="60" cy="380" r="55"/><circle cx="395" cy="375" r="55"/></g>
+  <!-- houses -->
+  <g class="houses">
+   <g transform="translate(10,360)"><rect width="140" height="90" fill="#efe6d2"/><polygon points="-10,0 70,-55 150,0" fill="#5a5f66"/><rect x="18" y="22" width="26" height="30" fill="#4a6a84"/><rect x="96" y="22" width="26" height="30" fill="#4a6a84"/><rect x="58" y="44" width="24" height="46" fill="#7a4b2a"/><rect x="0" y="80" width="140" height="10" fill="#fff"/></g>
+   <g transform="translate(250,370)"><rect width="130" height="82" fill="#e8dcc4"/><polygon points="-10,0 65,-50 140,0" fill="#4d5258"/><rect x="16" y="20" width="24" height="28" fill="#4a6a84"/><rect x="90" y="20" width="24" height="28" fill="#4a6a84"/><rect x="54" y="40" width="22" height="42" fill="#8a3b2a"/></g>
+  </g>
+  <!-- road -->
+  <polygon points="130,900 290,900 225,455 195,455" fill="#3a3c40"/>
+  <!-- water tower -->
+  <g class="tower" transform="translate(300,210)">
+   <g stroke="#5d666e" stroke-width="7"><line x1="-40" y1="70" x2="-55" y2="250"/><line x1="40" y1="70" x2="55" y2="250"/><line x1="-12" y1="70" x2="-16" y2="250"/><line x1="12" y1="70" x2="16" y2="250"/></g>
+   <g stroke="#7a838b" stroke-width="3"><line x1="-48" y1="140" x2="48" y2="140"/><line x1="-52" y1="200" x2="52" y2="200"/><line x1="-48" y1="140" x2="52" y2="200"/><line x1="48" y1="140" x2="-52" y2="200"/></g>
+   <rect x="-60" y="-20" width="120" height="92" fill="url(#tank)"/>
+   <rect class="lvl" x="-14" y="-10" width="28" height="74" fill="#22b8f0"/>
+   <ellipse cx="0" cy="72" rx="60" ry="10" fill="#6b747c"/>
+   <polygon points="-66,-20 0,-62 66,-20" fill="#8d969e"/>
+   <line class="pipe" x1="4" y1="70" x2="4" y2="250" stroke="#22b8f0" stroke-width="8" stroke-dasharray="14 10"/>
+  </g>
+  <!-- pump box -->
+  <g transform="translate(170,540)"><polygon points="0,0 90,0 110,-20 20,-20" fill="#b9bec2"/><rect width="90" height="60" fill="#9aa0a5"/><polygon points="90,0 110,-20 110,40 90,60" fill="#80868b"/></g>
+  <path class="flow" d="M -20 600 Q 100 590 175 560 L 300 470" stroke="#22b8f0" stroke-width="10" fill="none" stroke-dasharray="18 12"/>
+ </g>
+</svg>
+</template>
+
+<!-- S1 HOOK -->
+<div class="scene" id="s1">
+ <div class="phone" style="left:340px;top:167px" data-in="0" data-a="up"><div class="word"></div></div>
+ <div style="position:absolute;left:900px;top:300px">
+  <h1 data-in=".4" data-a="up">Made in 10 minutes.</h1>
+  <div class="sub" data-in=".8" data-a="up">No editing. No 3D software.</div>
+  <div style="margin-top:40px">
+   <div class="x" data-in="3.1" data-a="left"><b>✕</b> No Blender</div>
+   <div class="x" data-in="4.0" data-a="left"><b>✕</b> No 3D modeling</div>
+   <div class="x" data-in="5.0" data-a="left"><b>✕</b> No expensive PC</div>
+  </div>
+  <div class="pill on" style="margin:30px 0 0 0" data-in="7.2" data-a="pop">1 Skill + 1 Voiceover</div>
+ </div>
+</div>
+
+<!-- S2 WHY -->
+<div class="scene" id="s2">
+ <div id="thumbs">
+  <div class="thumb" style="left:420px;top:210px;background:linear-gradient(160deg,#ffb347,#ff5e62)" data-in="0" data-a="up"><div class="v">How bridges hold</div></div>
+  <div class="thumb" style="left:810px;top:210px;background:linear-gradient(160deg,#56ccf2,#2f80ed)" data-in=".4" data-a="up"><div class="v">Why towers are tall</div></div>
+  <div class="thumb" style="left:1200px;top:210px;background:linear-gradient(160deg,#6fcf97,#219653)" data-in=".8" data-a="up"><div class="v">How trains turn</div></div>
+  <div class="label" style="top:120px" data-in="1.2" data-a="fade">3D explainer Shorts · millions of views</div>
+ </div>
+ <div class="c" id="s2b"><h2 style="color:#999;line-height:1.15">Same 3D Shorts.<br>Inside Google Gemini.</h2></div>
+</div>
+
+<!-- S3 PLAN -->
+<div class="scene" id="s3">
+ <div class="c">
+  <h1 data-in="0" data-a="up">The Workflow</h1>
+  <div class="sub" data-in=".3" data-a="up">Four steps. All in your browser.</div>
+  <div style="margin-top:50px" id="plan">
+   <span class="pill" data-in=".6" data-a="pop">1. Skill</span><span class="pill" data-in=".8" data-a="pop">2. Script</span><span class="pill" data-in="1.0" data-a="pop">3. Voiceover</span><span class="pill" data-in="1.2" data-a="pop">4. 3D Prompt</span>
+  </div>
+ </div>
+</div>
+
+<!-- S4 STEP 1 -->
+<div class="scene" id="s4">
+ <div class="c card"><div class="step">STEP 01</div><h1 style="margin-top:14px">Get Gemini</h1><div class="sub">The only tool you need</div></div>
+ <div class="win body"><div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><span>Plans</span></div>
+  <div class="wbody" style="text-align:center;padding-top:110px">
+   <h1 style="font-size:70px">Student plan</h1>
+   <div class="sub" style="font-size:30px">Check if you can get it <b style="color:#4b6bfb">free for a year</b></div>
+   <div style="display:flex;gap:40px;justify-content:center;margin-top:70px">
+    <div style="border:2px solid #4b6bfb;border-radius:20px;padding:30px 50px;font-size:28px;font-weight:700" data-in="5" data-a="pop">🎓 Student<br><span style="font-weight:400;color:#666;font-size:22px">check eligibility</span></div>
+    <div style="border:2px solid #ddd;border-radius:20px;padding:30px 50px;font-size:28px;font-weight:700" data-in="7" data-a="pop">⭐ Normal plan<br><span style="font-weight:400;color:#666;font-size:22px">works too</span></div>
+   </div>
+  </div></div>
+ <div class="cap body">Step 1 · Open Gemini plans</div>
+</div>
+
+<!-- S5 STEP 2 -->
+<div class="scene" id="s5">
+ <div class="c card"><div class="step">STEP 02</div><h1 style="margin-top:14px">Add the Skill</h1><div class="sub">Upload it once, use it forever</div></div>
+ <div class="win body"><div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><span>Settings › Skills</span></div>
+  <div class="wbody">
+   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:44px">Skills</h2><div class="pill on" data-in="7" data-a="pop">⬆ Upload</div></div>
+   <div style="color:#888;margin-top:6px">Installed</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">
+    <div style="border:2px solid #1a9b50;border-radius:16px;padding:22px;font-weight:700;background:#f2fbf5" data-in="10.5" data-a="pop">📄 3d-shorts-skill <span style="color:#1a9b50;font-weight:600;font-size:20px">· Installed ✓</span></div>
+    <div style="border:1px solid #e5e5e5;border-radius:16px;padding:22px;color:#999">📄 writing-style</div>
+    <div style="border:1px solid #e5e5e5;border-radius:16px;padding:22px;color:#999">📄 brainstorm-ideas</div>
+    <div style="border:1px solid #e5e5e5;border-radius:16px;padding:22px;color:#999">📄 meeting-notes</div>
+   </div>
+   <div style="margin-top:40px">
+    <div class="li" data-in="3.5" data-a="left"><div class="tick">1</div> Download the skill file (link in description)</div>
+    <div class="li" data-in="5.5" data-a="left"><div class="tick">2</div> Gemini → Settings → Skills → Upload</div>
+    <div class="li" data-in="9" data-a="left"><div class="tick">3</div> Pick the file — done</div>
+   </div>
+  </div></div>
+ <div class="cap body">Step 2 · Upload the skill file</div>
+</div>
+
+<!-- S6 STEP 3 SCRIPT -->
+<div class="scene" id="s6">
+ <div class="c card"><div class="step">STEP 03</div><h1 style="margin-top:14px">Script & Voiceover</h1><div class="sub">A 20-second script, then a voice</div></div>
+ <div class="win body"><div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><span>New chat · 3d-shorts-skill</span></div>
+  <div class="wbody" style="padding-top:26px">
+   <div class="right"><div class="bub" data-in="2.6" data-a="up">Give me 3 topic ideas</div></div>
+   <div data-in="4.5" data-a="up" style="line-height:1.7;font-size:22px">1. Why airplane windows are round<br>2. How traffic lights know you're waiting<br><b style="background:#fff3b0">3. Why water towers are so tall</b></div>
+   <div class="right"><div class="bub" data-in="8.6" data-a="up">Give just 20 sec script</div></div>
+   <div class="code" data-in="10.5" data-a="up">Why are water towers so tall? At 7 a.m. the whole town turns on the shower,
+and pumps can't keep up. So we store water high in the air. Every foot of
+height adds 0.43 psi — a 100-foot tower gives 43 psi, even in a blackout.</div>
+  </div></div>
+ <div class="cap body">Ask for ideas → pick one → 20-second script</div>
+</div>
+
+<!-- S7 ELEVENLABS -->
+<div class="scene" id="s7">
+ <div class="win" style="opacity:1"><div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><span>Text to Speech</span></div>
+  <div class="wbody tts">
+   <div style="flex:1.3;font-size:24px;line-height:1.6;color:#333">Why are water towers so tall? At 7 a.m. the whole town turns on the shower, and pumps can't keep up. So we store water high in the air…
+    <div class="wave" style="margin-top:60px" id="wave"></div></div>
+   <div style="flex:1;border-left:1px solid #eee;padding-left:36px">
+    <div style="font-weight:700;margin-bottom:16px">Voice</div>
+    <div class="li vo" style="border:1px solid #eee;border-radius:12px;padding:12px">🎙 Deep narrator</div>
+    <div class="li vo" style="border:1px solid #eee;border-radius:12px;padding:12px">🎙 Bright & friendly</div>
+    <div class="li vo" style="border:1px solid #eee;border-radius:12px;padding:12px">🎙 Calm educator</div>
+    <div class="pill on" style="margin:30px 0 0 0" data-in="3.2" data-a="pop">Generate</div>
+    <div class="pill" style="margin:30px 0 0 10px" data-in="6" data-a="pop">⬇ MP3</div>
+   </div>
+  </div></div>
+ <div class="cap">Paste script → pick a voice → Generate → Download</div>
+</div>
+
+<!-- S8 STEP 4 -->
+<div class="scene" id="s8">
+ <div class="c card"><div class="step">STEP 04</div><h1 style="margin-top:14px">The Secret 3D Prompt</h1><div class="sub">What makes it look real, not flat</div></div>
+ <div class="win body"><div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div><span>New chat · 3d-shorts-skill</span></div>
+  <div class="wbody" style="padding-top:26px">
+   <div class="right"><div class="bub" data-in="3.5" data-a="up">🎵 voiceover.mp3</div></div>
+   <div class="right"><div class="bub" data-in="5.5" data-a="up" style="text-align:left;max-width:860px;font-size:21px;line-height:1.5">Real moving 3D animation, not still images. Moving 3D camera. Realistic houses, trees, grass and sky. Vertical 1080×1920. Big bold captions synced to every word.</div></div>
+   <div style="margin-top:20px" id="build">
+    <div class="li" data-in="14" data-a="left"><div class="spin"></div> Building houses</div>
+    <div class="li" data-in="15.5" data-a="left"><div class="spin"></div> Building trees and sky</div>
+    <div class="li" data-in="17" data-a="left"><div class="spin"></div> Animating the camera</div>
+    <div class="li" data-in="18.5" data-a="left"><div class="spin"></div> Syncing captions to voice</div>
+    <div class="li" data-in="20" data-a="left"><div class="spin"></div> Rendering video</div>
+   </div>
+  </div></div>
+ <div class="cap body">Upload MP3 + paste the 3D prompt (in description)</div>
+</div>
+
+<!-- S9 RESULT -->
+<div class="scene" id="s9">
+ <div class="label" style="top:40px" data-in="0" data-a="fade">Your 3D Short · 1080×1920</div>
+ <div class="phone" style="left:750px;top:100px;width:420px;height:746px" data-in="0" data-a="pop"><div class="word"></div></div>
+ <div class="cap" data-in="7" data-a="up">Then: title, description and tags → upload</div>
+</div>
+
+<!-- S10 HONEST -->
+<div class="scene" id="s10">
+ <div class="phone" style="left:420px;top:167px" data-in="0" data-a="up"><div class="word"></div></div>
+ <div style="position:absolute;left:980px;top:290px">
+  <h1 data-in=".3" data-a="up">The Honest Take</h1>
+  <div class="sub" data-in=".8" data-a="up">Not Hollywood — but a huge shortcut.</div>
+  <div style="margin-top:40px">
+   <div class="x ok" data-in="5.5" data-a="left"><b>✓</b> Clean 3D animation</div>
+   <div class="x ok" data-in="6.5" data-a="left"><b>✓</b> Sound effects included</div>
+   <div class="x ok" data-in="7.3" data-a="left"><b>✓</b> Word-synced captions</div>
+   <div class="x ok" data-in="8.2" data-a="left"><b>✓</b> All in your browser</div>
+  </div>
+ </div>
+</div>
+
+<!-- S11 OUTRO -->
+<div class="scene" id="s11">
+ <div class="c">
+  <h1 data-in="4.5" data-a="up">Try Your First Short Today</h1>
+  <div style="margin-top:44px"><span class="pill" data-in=".3" data-a="pop">📄 Skill file — in description</span><span class="pill" data-in="1.2" data-a="pop">✨ 3D prompt — in description</span></div>
+  <div style="margin-top:40px"><span class="pill on" data-in="6.3" data-a="pop">👍 Like · 🔔 Subscribe for more AI workflows</span></div>
+ </div>
+</div>
+
+<script>
+const S=[0,11.5,27.5,39.4,49.5,66.4,81.5,89.7,113.6,124.0,134.0,145];
+const DUR=145;
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const clamp=x=>Math.max(0,Math.min(1,x));
+const WORDS="Why are water towers so tall? Pumps can't keep up. So we store water high in the air. Gravity does the work. Every foot adds pressure. 100 feet gives 43 psi.".split(' ');
+document.querySelectorAll('.phone').forEach((p,n)=>{const h=document.getElementById('scn').innerHTML.replace(/id="(\w+)"/g,'id="$1'+n+'"').replace(/url\(#(\w+)\)/g,'url(#$1'+n+')');p.insertAdjacentHTML('afterbegin',h)});
+const wave=document.getElementById('wave');for(let i=0;i<48;i++){wave.appendChild(document.createElement('i'))}
+const scenes=[...document.querySelectorAll('.scene')];
+function anim(el,lt){
+  const tin=parseFloat(el.dataset.in);const p=ease((lt-tin)/0.55);const a=el.dataset.a;
+  el.style.opacity=p;
+  const base=el.classList.contains('cap')||el.classList.contains('label')?'translateX(-50%) ':'';
+  if(a==='up')el.style.transform=base+`translateY(${(1-p)*30}px)`;
+  else if(a==='left')el.style.transform=base+`translateX(${(1-p)*-30}px)`;
+  else if(a==='pop')el.style.transform=base+`scale(${.85+.15*p})`;
+  else el.style.transform=base;
+}
+function phone(p,t){
+  const svg=p.querySelector('svg');
+  const k=1.15+0.1*Math.sin(t*0.25), tx=-25+20*Math.sin(t*0.18), ty=-40+15*Math.cos(t*0.2);
+  svg.querySelector('.cam').setAttribute('transform',`translate(${210+tx},${373+ty}) scale(${k}) translate(-210,-373)`);
+  svg.querySelector('.clouds').setAttribute('transform',`translate(${-((t*12)%300)+60},0)`);
+  svg.querySelector('.flow').setAttribute('stroke-dashoffset',-t*60);
+  svg.querySelector('.pipe').setAttribute('stroke-dashoffset',t*60);
+  const lv=(t*0.15)%1; const h=74*lv; const r=svg.querySelector('.lvl'); r.setAttribute('y',64-h); r.setAttribute('height',h);
+  p.querySelector('.word').textContent=WORDS[Math.floor(t*2.6)%WORDS.length];
+}
+function render(t){
+  scenes.forEach((sc,i)=>{
+    const a=S[i],b=S[i+1]; const lt=t-a;
+    let o=clamp(lt/0.4)*clamp((b-t)/0.4); if(i===0)o=clamp((b-t)/0.4); if(i===scenes.length-1)o=clamp(lt/0.4);
+    sc.style.opacity=o; sc.style.display=o>0?'block':'none'; if(o<=0)return;
+    sc.querySelectorAll('[data-in]').forEach(el=>anim(el,lt));
+    sc.querySelectorAll('.phone').forEach(p=>phone(p,t));
+    // step card -> window switch
+    const card=sc.querySelector('.card');
+    if(card){const sw=2.4;const p1=clamp((sw-lt)/0.4);card.style.opacity=p1;card.style.transform=`translate(-50%,-50%) scale(${1+0.05*(1-p1)})`;
+      sc.querySelectorAll('.body').forEach(el=>{const q=ease((lt-sw)/0.6);el.style.opacity=q;const base=el.classList.contains('cap')?'translateX(-50%) ':'translate(-50%,-50%) ';el.style.transform=base+`translateY(${(1-q)*40}px)`;});}
+  });
+  // s2 switch
+  {const lt=t-S[1];const sw=10;document.getElementById('thumbs').style.opacity=clamp((sw-lt)/0.4);const b=document.getElementById('s2b');const q=ease((lt-sw)/0.6);b.style.opacity=q;b.style.transform=`translate(-50%,-50%) scale(${.94+.06*q})`;}
+  // s3 pill highlight sequence
+  {const lt=t-S[2];const marks=[3.2,5.2,6.6,8.4];document.querySelectorAll('#plan .pill').forEach((p,i)=>p.classList.toggle('on',lt>=marks[i]&&(i===3||lt<marks[i+1]||lt>10.5)));}
+  // s7 wave + voice select
+  {const lt=t-S[6];const vs=document.querySelectorAll('#s7 .vo');vs.forEach((v,i)=>{const on=i===0&&lt>1.8;v.style.background=on?'#eef1ff':'#fff';v.style.borderColor=on?'#4b6bfb':'#eee'});
+   [...wave.children].forEach((b,i)=>{const act=lt>3.5;const h=act?12+80*Math.abs(Math.sin(i*0.7+t*6)*Math.sin(i*0.23+t*2.3)):8;b.style.height=h+'px';b.style.opacity=act?1:.3});}
+  // s8 spinners -> ticks
+  {const lt=t-S[7];document.querySelectorAll('#build .li').forEach((li,i)=>{const done=lt>14+1.5*i+2.2;const s=li.firstElementChild;if(done){s.className='tick';s.textContent='✓';s.style.transform=''}else{s.className='spin';s.textContent='';s.style.transform=`rotate(${t*400}deg)`}});}
+}
+window.render=render;window.DUR=DUR;render(0);
+</script>
+</body></html>
